@@ -1,0 +1,71 @@
+bz:
+  Du: 0.16
+  Dv: 0.08
+  F: 0.0367
+  dt: 1.0
+  height: 64
+  init_noise_scale: 0.05
+  k: 0.0649
+  num_perturbation_kernels: 8
+  steps_per_frame: 50
+  total_frames: 20
+  width: 64
+device: cuda
+experiment:
+  baseline_samples: 10000
+  eval_interval: 500
+  eval_samples: 500
+  final_eval_samples: 2000
+  log_interval: 50
+  num_episodes: 20000
+  output_dir: outputs
+  save_interval: 2000
+  success_ratio: 100
+graph:
+  block_probs: null
+  num_blocks: 4
+  num_nodes: 64
+graph_encoder:
+  feature_dim: 12
+  hidden_dim: 128
+  latent_dim: 32
+observer:
+  reward_variance_threshold: 0.1
+  stagnation_threshold: 0.005
+  target_stability_threshold: 0.001
+  target_stability_window: 50
+  xi_stability_threshold: 0.01
+  xi_window_size: 100
+policy:
+  batch_size: 128
+  clip_epsilon: 0.2
+  entropy_coef: 0.02
+  gae_lambda: 0.95
+  gamma: 0.99
+  hidden_dims:
+  - 256
+  - 256
+  learning_rate: 0.0003
+  max_grad_norm: 0.5
+  num_epochs_per_update: 10
+  value_coef: 0.5
+seed: 42
+target:
+  cluster_size: 16
+  density_ratio_min: 15.0
+  modularity_min: 0.65
+  num_clusters: 4
+  num_target_samples: 1000
+  target_radius_percentile: 40
+vae_bz:
+  batch_size: 32
+  beta: 4.0
+  encoder_channels:
+  - 32
+  - 64
+  - 128
+  - 256
+  latent_dim: 32
+  learning_rate: 0.0001
+  num_epochs: 50
+  num_samples: 2000

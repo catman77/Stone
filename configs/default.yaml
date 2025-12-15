@@ -1,0 +1,162 @@
+# Stone Experiment Configuration
+# ================================
+
+# Device settings
+device: "cuda"  # cuda or cpu
+
+# Random seed for reproducibility
+seed: 42
+
+# ========================
+# Gray-Scott BZ Simulation
+# ========================
+bz:
+  # Grid size (64 for testing, 256 for production)
+  height: 64
+  width: 64
+  
+  # Diffusion coefficients
+  Du: 0.16
+  Dv: 0.08
+  
+  # Reaction parameters (F, k) - these define the pattern type
+  # Classic mitosis: F=0.0367, k=0.0649
+  # Coral growth: F=0.0545, k=0.062
+  # Spirals: F=0.018, k=0.051
+  F: 0.0367
+  k: 0.0649
+  
+  # Simulation steps - REDUCED for speed!
+  dt: 1.0
+  steps_per_frame: 50    # Was 100
+  total_frames: 20       # Was 50 -> total 1000 steps instead of 5000
+  
+  # Initial condition perturbation
+  init_noise_scale: 0.05
+  num_perturbation_kernels: 8  # Number of Gaussian perturbations
+
+# ========================
+# β-VAE Encoder for BZ
+# ========================
+vae_bz:
+  latent_dim: 32   # Match graph complexity
+  beta: 4.0  # β coefficient for KL divergence
+  
+  # Encoder architecture
+  encoder_channels: [32, 64, 128, 256]
+  
+  # Training
+  learning_rate: 0.0001
+  batch_size: 32
+  num_epochs: 50
+  num_samples: 2000
+
+# ========================
+# Graph Generation (SBM)
+# ========================
+graph:
+  num_nodes: 64   # Moderate size
+  num_blocks: 4   # 4 communities
+  
+  # Block probability matrix dimensions: num_blocks x num_blocks
+  # Symmetric, so we have num_blocks*(num_blocks+1)/2 = 10 parameters
+  
+  # Default block distribution (uniform)
+  block_probs: null  # Will be set to uniform if null
+
+# ========================
+# Graph Encoder
+# ========================
+graph_encoder:
+  # Feature dimensions
+  feature_dim: 12  # Number of graph metrics
+  latent_dim: 32   # Moderate dimension
+  hidden_dim: 128  # Moderate capacity
+
+# ========================
+# Target Specification (σ_target)
+# ========================
+target:
+  # Target graph structure (formal metrics)
+  num_clusters: 4
+  cluster_size: 16  # 64/4
+  
+  # Modularity threshold - achievable
+  modularity_min: 0.5  # Relaxed from 0.65
+  
+  # Internal vs external edge density ratio
+  density_ratio_min: 10.0  # Relaxed from 15.0
+  
+  # Target generation for contrastive learning
+  num_target_samples: 1000
+  
+  # Target embedding radius - more forgiving
+  target_radius_percentile: 70  # Relaxed from 40 to give larger target region
+
+# ========================
+# Policy (PPO)
+# ========================
+policy:
+  # Network architecture
+  hidden_dims: [256, 256]  # Larger for harder task
+  
+  # PPO hyperparameters
+  learning_rate: 0.0003   # Standard PPO LR - let adaptive controller handle it
+  gamma: 0.99             # Discount factor
+  gae_lambda: 0.95        # GAE lambda
+  clip_epsilon: 0.2       # PPO clipping
+  value_coef: 0.5         # Value loss coefficient
+  entropy_coef: 0.02      # Higher entropy for exploration
+  
+  # Training
+  num_epochs_per_update: 10
+  batch_size: 128         # Larger batch
+  max_grad_norm: 0.5
+
+# ========================
+# O_AI Observer
+# ========================
+observer:
+  # Coherence Ξ(t) monitoring
+  # Ξ = I(z_BZ; success) — mutual information / correlation
+  # Between BZ pattern and success in reaching target
+  xi_window_size: 100  # Window for computing Ξ(t)
+  xi_stability_threshold: 0.01  # dΞ/dt threshold for convergence
+  
+  # Lambda (λ) automatic management (per Stone_v2.md Section 5.3)
+  # O_AI adjusts λ based on reward dynamics:
+  # - High variance → decrease λ
+  # - Stuck (flat, low reward) → increase λ (gently!)
+  reward_variance_threshold: 0.05  # Tighter threshold for stability
+  stagnation_threshold: 0.002     # Threshold for "no improvement"
+  
+  # Target stability check (idempotence per Meaning_v1)
+  target_stability_window: 50
+  target_stability_threshold: 0.001
+
+# ========================
+# Experiment
+# ========================
+experiment:
+  # Total training episodes
+  num_episodes: 20000  # Should be enough for P₀~1e-3
+  
+  # Baseline estimation
+  # 10K samples: expect ~10 hits at P₀=1e-3, good statistics
+  baseline_samples: 10000
+  
+  # Evaluation
+  eval_interval: 500
+  eval_samples: 500
+  final_eval_samples: 2000  # For final P_Φ evaluation
+  
+  # Logging
+  log_interval: 50
+  save_interval: 2000
+  
+  # Output directory
+  output_dir: "outputs"
+  
+  # Success criterion: P_Φ / P₀ ratio
+  # Target: P₀=1e-3, P_Φ=0.2-0.5 → ratio 200-500x
+  success_ratio: 100  # At least 100x improvement

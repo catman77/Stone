@@ -1,0 +1,33 @@
+# Stone Experiment - Philosophical Stone Digital Prototype
+# BZ Reaction Simulation + Graph Generation with Semantic Targeting
+
+# Core ML
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Graph processing (fast)
+igraph>=0.11.0
+python-igraph>=0.11.0
+
+# Numerical computing
+numpy>=1.24.0
+scipy>=1.10.0
+
+# Configuration
+pyyaml>=6.0
+omegaconf>=2.3.0
+
+# Logging and metrics
+tqdm>=4.65.0
+tensorboard>=2.13.0
+
+# Visualization (for future video generation)
+matplotlib>=3.7.0
+pillow>=9.5.0
+
+# Optional: for faster graph metrics
+networkx>=3.1  # slower but more features
+
+# Optional: JAX support (install separately)
+jax[cuda12]>=0.4.20
+flax>=0.7.0
